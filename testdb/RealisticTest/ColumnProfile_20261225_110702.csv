@@ -1,0 +1,15 @@
+﻿Version,Table,Column,OriginalColumn,NormalisedColumn,Type,Position,Classification,MatchRatio,AvgLen,UniqueRatio,ValueOverlap,TotalRows,MatchedRows
+"v1","messages","id","id","INTEGER",1,"NONE",0.0000,1.40,1.0000,1.0000,15,0
+"v1","messages","tel-no","tel_no","TEXT",2,"PHONE_NUMBER",0.7273,12.00,1.0000,0.6667,11,8
+"v1","messages","email","email","TEXT",3,"EMAIL",0.7500,14.25,1.0000,0.6875,12,9
+"v1","messages","ads_id","ads_id","TEXT",4,"ADS_ID",0.9091,21.45,1.0000,0.7143,11,10
+"v1","messages","gps","gps","TEXT",5,"GPS_COORDINATE",0.8889,17.22,0.7778,0.6667,9,8
+"v1","messages","msg_body","msg_body","TEXT",6,"NONE",0.0000,7.40,1.0000,0.0000,15,0
+"v1","messages","created_at","created_at","INTEGER",7,"NONE",0.0000,10.00,1.0000,1.0000,15,0
+"v2","msg_v2","msg_id","msg_id","INTEGER",1,"NONE",0.0000,1.40,1.0000,1.0000,15,0
+"v2","msg_v2","telno","telno","TEXT",2,"PHONE_NUMBER",0.6429,11.79,1.0000,0.6667,14,9
+"v2","msg_v2","email_addr","email_addr","TEXT",3,"EMAIL",0.8000,14.20,1.0000,0.6875,15,12
+"v2","msg_v2","advertiser_id","advertiser_id","TEXT",4,"ADS_ID",0.6000,17.13,0.8667,0.7143,15,9
+"v2","msg_v2","gps_location","gps_location","TEXT",5,"GPS_COORDINATE",0.7778,16.33,0.8889,0.6667,9,7
+"v2","msg_v2","body","body","TEXT",6,"NONE",0.0000,12.40,1.0000,0.0000,15,0
+"v2","msg_v2","ts","ts","INTEGER",7,"NONE",0.0000,10.00,1.0000,1.0000,15,0

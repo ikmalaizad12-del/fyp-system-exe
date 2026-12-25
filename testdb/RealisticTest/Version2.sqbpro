@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="Version2.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="1"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="895"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="msg_v2" custom_title="0" dock_id="2" table="4,6:mainmsg_v2"/><dock_state state="000000ff00000000fd00000001000000020000043c000002e6fc0100000002fb000000160064006f0063006b00420072006f007700730065003101000000000000043c0000000000000000fb000000160064006f0063006b00420072006f007700730065003201000000000000043c0000011e00ffffff000002580000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="msg_v2" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="49"/><column index="2" value="101"/><column index="3" value="163"/><column index="4" value="288"/><column index="5" value="156"/><column index="6" value="109"/><column index="7" value="85"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="SQL 1*">DROP TABLE IF EXISTS msg_v2;
+CREATE TABLE msg_v2 (
+    msg_id INTEGER PRIMARY KEY,
+    telno TEXT,
+    email_addr TEXT,
+    advertiser_id TEXT,
+    gps_location TEXT,
+    body TEXT,
+    ts INTEGER
+);
+
+INSERT INTO msg_v2 VALUES
+(1,  '+60123456789', 'alice@example.com',    '550e8400-e29b-41d4-a716-446655440000', '3.139003,101.686855', 'Message v2 1',  1700000000),
+(2,  '+60198765432', 'bob.smith@test.org',   '6ba7b810-9dad-11d1-80b4-00c04fd430c8', '1.352083,103.819836', 'Message v2 2',  1700003600),
+(3,  '+60112223333', 'carol_123@mail.co.uk', 'a1b2c3d4e5f60718',                     '5.414920,100.328760', 'Message v2 3',  1700007200),
+(4,  '+60123456788', 'dave@company.my',      '1234567890abcdef',                     '2.189600,102.250100', 'Message v2 4',  1700010800),
+(5,  '+60135557777', 'eve@mail.my',          'abcdef1234567890',                     '4.210500,101.975800', 'Message v2 5',  1700014400),
+(6,  '+60194445555', 'frank@test.org',       '1111222233334444',                     '6.118400,100.366900', 'Message v2 6',  1700018000),
+(7,  '+60177778888', 'grace@mail.co.uk',     '9999888877776666',                     '3.139003,101.686855', 'Message v2 7',  1700021600),
+(8,  '+60166669999', 'henry@test.org',       'fedcba0987654321',                     NULL,                  'Message v2 8',  1700025200),
+(9,  '+60188887777', 'ivan@mail.my',         'aaaa1111bbbb2222',                     NULL,                  'Message v2 9',  1700028800),
+(10, '+60155556666', 'jane@company.my',      'short',                                NULL,                  'Message v2 10', 1700032400),
+(11, '+60199990000', 'kate@mail.my',         'not-a-uuid',                           NULL,                  'Message v2 11', 1700036000),
+(12, '+60144443333', 'leo@test.org',         'invalid',                              NULL,                  'Message v2 12', 1700039600),
+(13, 'not-a-phone',  'mia@company.my',       'short',                                '999,999',             'Message v2 13', 1700043200),
+(14, '0000000000',   '@domain.com',          '00000000-0000-0000-0000-000000000000', 'abc,def',             'Message v2 14', 1700046800),
+(15, '',             'user@invalid',         'not-a-uuid',                           '',                    'Message v2 15', 1700050400);</sql><current_tab id="0"/></tab_sql></sqlb_project>
