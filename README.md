@@ -20,7 +20,7 @@ Open **Command Prompt** or **PowerShell** and run these commands one line at a t
 ```bat
 git clone https://github.com/ikmalaizad12-del/fyp-system-exe.git
 cd fyp-system-exe
-dotnet run --project src/ForensicsSandboxApp
+dotnet run --project ForensicSandboxApp2
 ```
 
 The window **Column Profiling Dashboard** opens. The first start takes longer because the project has to be built.
@@ -28,7 +28,7 @@ The window **Column Profiling Dashboard** opens. The first start takes longer be
 **For later starts**, open a terminal in the project folder and run:
 
 ```bat
-dotnet run --project src/ForensicsSandboxApp
+dotnet run --project ForensicSandboxApp2
 ```
 
 **Without Git:** on the GitHub page, click **Code → Download ZIP**, extract it, open a terminal inside the extracted folder and run the `dotnet run` command above.
@@ -39,9 +39,9 @@ All sample databases contain dummy data. There are three test sets:
 
 | Folder | Files | Purpose |
 |---|---|---|
-| `tests/negative_test` | `v1.db`, `v2.db` | Many invalid values that the app must reject |
-| `tests/realistic_test` | `Version1.db`, `Version2.db` | Mostly valid data with renamed tables and columns |
-| `tests/testapp2` | `v1.db`, `v2.db`, `v3.db` | Changes across three versions |
+| `testdb/negative_test` | `v1.db`, `v2.db` | Many invalid values that the app must reject |
+| `testdb/realistic_test` | `Version1.db`, `Version2.db` | Mostly valid data with renamed tables and columns |
+| `testdb/testapp2` | `v1.db`, `v2.db`, `v3.db` | Changes across three versions |
 
 ### How to run a test
 
@@ -116,10 +116,10 @@ The app opens databases in read-only mode. Always work on a copy of evidence fil
 ## Folder structure
 
 ```
-src/ForensicsSandboxApp/   Source code (.csproj, XAML, Core/, Models/, IO/)
-tests/negative_test/       Invalid-value test set
-tests/realistic_test/      Realistic test set
-tests/testapp2/            Three-version test set
+ForensicSandboxApp2/       Source code (.csproj, XAML, Core/, Models/, IO/)
+testdb/negative_test/       Invalid-value test set
+testdb/realistic_test/      Realistic test set
+testdb/testapp2/            Three-version test set
 ```
 
 ## Limitations
