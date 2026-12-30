@@ -1,0 +1,371 @@
+<Window xmlns:sys="clr-namespace:System;assembly=System.Runtime" x:Class="ForensicsSandboxApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Version-Resilient Digital Evidence Identification" FontFamily="Segoe UI"
+        MinWidth="1000" MinHeight="600" Height="820" Width="1400" Background="#F4F6F9"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <sys:Double x:Key="CardWidth">460</sys:Double>
+
+        <!-- Badge status sepadan dengan output ChangeCards.cs -->
+        <Style x:Key="StatusBadge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="Background" Value="#EEF2F6"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="New">
+                    <Setter Property="Background" Value="#DDF4E4"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="In new table">
+                    <Setter Property="Background" Value="#DCFCE7"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Removed">
+                    <Setter Property="Background" Value="#FCE1E1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="RENAMED">
+                    <Setter Property="Background" Value="#E0EDFF"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Table renamed">
+                    <Setter Property="Background" Value="#E0EDFF"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Table changed">
+                    <Setter Property="Background" Value="#FFF0C2"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Type changed">
+                    <Setter Property="Background" Value="#FFF0C2"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Values changed">
+                    <Setter Property="Background" Value="#FFF0C2"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#EEF2F6"/>
+            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,7"/>
+            <Setter Property="BorderBrush" Value="#DDE3EA"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DDE3EA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top bar -->
+        <Border Grid.Row="0" Background="#14324A" CornerRadius="6" Padding="16,12" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Evidence version comparison" Foreground="White" FontSize="18"
+                           VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="Bold"/>
+                <TextBox Grid.Column="1" x:Name="TxtFolderPath" IsReadOnly="True" Padding="6,5"
+                         VerticalContentAlignment="Center" Background="#FFFFFF"/>
+                <Button Grid.Column="2" x:Name="BtnSelectFolder" Content="Choose folder"
+                        Click="BtnSelectFolder_Click" Margin="10,0,0,0" Padding="12,6"
+                        Background="#007BFF" Foreground="White" FontWeight="SemiBold" BorderThickness="0"/>
+                <Button Grid.Column="3" x:Name="BtnExport" Content="Export Report..."
+                        Click="BtnExport_Click" IsEnabled="False" Margin="8,0,0,0" Padding="12,6"
+                        Background="#FFFFFF" Foreground="#14324A" FontWeight="SemiBold" BorderThickness="0"/>
+            </Grid>
+        </Border>
+
+        <!-- Legend -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="4,0,0,8">
+            <Border Width="22" Height="10" CornerRadius="3" Background="#8DBBFF" VerticalAlignment="Center"/>
+            <TextBlock Text="Renamed / changed" FontSize="12" Foreground="#334155" VerticalAlignment="Center" Margin="6,0,20,0"/>
+            <Border Width="22" Height="10" CornerRadius="3" Background="#7FD39A" VerticalAlignment="Center"/>
+            <TextBlock Text="Added / new" FontSize="12" Foreground="#334155" VerticalAlignment="Center" Margin="6,0,20,0"/>
+            <Border Width="22" Height="10" CornerRadius="3" Background="#F19C9C" VerticalAlignment="Center"/>
+            <TextBlock Text="Removed" FontSize="12" Foreground="#334155" VerticalAlignment="Center" Margin="6,0,20,0"/>
+        </StackPanel>
+
+        <!-- Main Tabs -->
+        <TabControl Grid.Row="2" Background="Transparent" BorderBrush="#CBD5E1">
+            <!-- TAB 1: WHAT CHANGED -->
+            <TabItem Header="What changed" Padding="14,7" FontWeight="SemiBold">
+                <DockPanel Margin="8">
+                    <TextBlock x:Name="TxtHeadline" DockPanel.Dock="Top" FontSize="15" FontWeight="Bold"
+                               Foreground="#0F172A" Margin="4,4,0,10"/>
+                    <ListBox x:Name="LbCards" BorderThickness="0" Background="Transparent"
+                             SizeChanged="LbCards_SizeChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.ScrollUnit="Pixel">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#x279C;" FontSize="32" Foreground="#14324A" Width="46"
+                                               TextAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasArrow}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <Border Width="{DynamicResource CardWidth}" Background="White"
+                                            BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6"
+                                            Margin="0,4" Padding="12">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" FontSize="18"
+                                                       FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center"/>
+                                            <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}"
+                                                       TextAlignment="Center" TextWrapping="Wrap"
+                                                       Foreground="#475569" FontSize="12" Margin="0,4,0,8"/>
+
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                <ItemsControl ItemsSource="{Binding Tables}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Margin="0,0,0,6">
+                                                                <Border HorizontalAlignment="Left" CornerRadius="4"
+                                                                        Padding="8,3" Margin="0,10,0,4">
+                                                                    <Border.Style>
+                                                                        <Style TargetType="Border">
+                                                                            <Setter Property="Background" Value="#F1F5F9"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsRenamed}" Value="True">
+                                                                                    <Setter Property="Background" Value="#CFE3FF"/>
+                                                                                </DataTrigger>
+                                                                                <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                                                                    <Setter Property="Background" Value="#DCFCE7"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Border.Style>
+                                                                    <TextBlock Text="{Binding Title}" FontSize="14"
+                                                                               FontWeight="Bold" Foreground="#14324A"
+                                                                               TextWrapping="Wrap"/>
+                                                                </Border>
+
+                                                                <ItemsControl ItemsSource="{Binding Sections}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <StackPanel Margin="0,6,0,0">
+                                                                                <TextBlock Text="{Binding Entity}"
+                                                                                           FontWeight="SemiBold"
+                                                                                           FontSize="12"
+                                                                                           Foreground="#2563EB"
+                                                                                           Margin="0,0,0,4"/>
+                                                                                <DataGrid ItemsSource="{Binding Rows}"
+                                                                                          AutoGenerateColumns="False"
+                                                                                          IsReadOnly="True"
+                                                                                          CanUserAddRows="False"
+                                                                                          HeadersVisibility="Column"
+                                                                                          GridLinesVisibility="Horizontal"
+                                                                                          RowHeight="30">
+                                                                                    <DataGrid.Columns>
+                                                                                        <DataGridTextColumn Header="Column" Binding="{Binding Column}" Width="1.3*"/>
+                                                                                        <DataGridTextColumn Header="Values" Binding="{Binding Values}" Width="*"/>
+                                                                                        <DataGridTemplateColumn Header="Status" Width="125">
+                                                                                            <DataGridTemplateColumn.CellTemplate>
+                                                                                                <DataTemplate>
+                                                                                                    <Border Style="{StaticResource StatusBadge}"
+                                                                                                            HorizontalAlignment="Left"
+                                                                                                            VerticalAlignment="Center"
+                                                                                                            Margin="4,0">
+                                                                                                        <TextBlock Text="{Binding Status}"
+                                                                                                                   FontSize="11"
+                                                                                                                   FontWeight="SemiBold"
+                                                                                                                   Foreground="#1E293B"/>
+                                                                                                    </Border>
+                                                                                                </DataTemplate>
+                                                                                            </DataGridTemplateColumn.CellTemplate>
+                                                                                        </DataGridTemplateColumn>
+                                                                                    </DataGrid.Columns>
+                                                                                </DataGrid>
+                                                                            </StackPanel>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+
+            <!-- TAB 2: VERSION DETAILS -->
+            <TabItem Header="Version details" Padding="14,7" FontWeight="SemiBold">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Mode switcher -->
+                    <Border Grid.Row="0" Padding="8,6" Background="White" BorderBrush="#E2E8F0"
+                            BorderThickness="1" CornerRadius="5" Margin="4,0,4,6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Mode:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,12,0"/>
+                            <RadioButton x:Name="RbProfile" Content="Profiling (9-feature)" GroupName="Mode"
+                                         IsChecked="True" Checked="Mode_Changed" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                            <RadioButton x:Name="RbData" Content="Extracted Data" GroupName="Mode"
+                                         Checked="Mode_Changed" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtModeInfo" VerticalAlignment="Center" Margin="18,0,0,0"
+                                       Foreground="#64748B" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Side-by-side version columns -->
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="IcVersionColumns">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" MinWidth="400" Margin="4" CornerRadius="6"
+                                            BorderBrush="#CBD5E1" BorderThickness="1" Padding="10">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Top" Text="{Binding VersionName}"
+                                                       FontWeight="Bold" FontSize="16" Foreground="#0F172A"
+                                                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
+
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding EntityGroups}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="#F8FAFC" Margin="0,0,0,10" Padding="8"
+                                                                    CornerRadius="5" BorderBrush="#E2E8F0" BorderThickness="1">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding EntityTitle}" FontWeight="Bold"
+                                                                               FontSize="12.5" Foreground="#1D4ED8" Margin="0,0,0,6"/>
+
+                                                                    <ItemsControl ItemsSource="{Binding Rows}">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate>
+                                                                                <StackPanel Margin="{Binding TopMargin}">
+                                                                                    <Border Padding="0,3"
+                                                                                            SnapsToDevicePixels="True">
+                                                                                        <Grid>
+                                                                                            <Grid.ColumnDefinitions>
+                                                                                                <ColumnDefinition Width="165"/>
+                                                                                                <ColumnDefinition Width="*"/>
+                                                                                            </Grid.ColumnDefinitions>
+
+                                                                                            <TextBlock Grid.Column="0" Text="{Binding Feature}"
+                                                                                                       FontSize="11.5" Foreground="#475569"
+                                                                                                       VerticalAlignment="Center"
+                                                                                                       TextWrapping="NoWrap" Margin="0,0,6,0"/>
+
+                                                                                            <Border Grid.Column="1" HorizontalAlignment="Left"
+                                                                                                    CornerRadius="3" Padding="6,2">
+                                                                                                <Border.Style>
+                                                                                                    <Style TargetType="Border">
+                                                                                                        <Style.Triggers>
+                                                                                                            <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                                                                                                <Setter Property="Background" Value="#BFEBCB"/>
+                                                                                                            </DataTrigger>
+                                                                                                            <DataTrigger Binding="{Binding IsChanged}" Value="True">
+                                                                                                                <Setter Property="Background" Value="#CFE3FF"/>
+                                                                                                            </DataTrigger>
+                                                                                                            <DataTrigger Binding="{Binding IsGone}" Value="True">
+                                                                                                                <Setter Property="Background" Value="#FBD9D9"/>
+                                                                                                            </DataTrigger>
+                                                                                                        </Style.Triggers>
+                                                                                                    </Style>
+                                                                                                </Border.Style>
+                                                                                                <TextBlock Text="{Binding Value}" FontSize="11.5"
+                                                                                                           Foreground="#0F172A"
+                                                                                                           TextTrimming="CharacterEllipsis"
+                                                                                                           ToolTip="{Binding Value}"/>
+                                                                                            </Border>
+                                                                                        </Grid>
+                                                                                    </Border>
+
+                                                                                    <Rectangle Height="2.5" Fill="#64748B" Margin="0,6,0,4"
+                                                                                               SnapsToDevicePixels="True">
+                                                                                        <Rectangle.Style>
+                                                                                            <Style TargetType="Rectangle">
+                                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                                <Style.Triggers>
+                                                                                                    <DataTrigger Binding="{Binding ShowDivider}" Value="True">
+                                                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                                                    </DataTrigger>
+                                                                                                </Style.Triggers>
+                                                                                            </Style>
+                                                                                        </Rectangle.Style>
+                                                                                    </Rectangle>
+                                                                                </StackPanel>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Summary grid -->
+                    <DataGrid Grid.Row="2" MaxHeight="220" Margin="4,6,4,0" x:Name="DgSummary"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                              CanUserAddRows="False"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Status bar -->
+        <TextBlock Grid.Row="3" x:Name="TxtStatus"
+                   Text="Choose a folder with at least two versions (v1.db, v2.db) to start."
+                   Margin="4,6,0,0" Foreground="#475569" FontSize="12"/>
+    </Grid>
+</Window>
